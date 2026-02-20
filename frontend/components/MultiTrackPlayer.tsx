@@ -21,6 +21,34 @@ import {
 import WaveformCanvas from "./WaveformCanvas";
 import styles from "./MultiTrackPlayer.module.css";
 
+const NUM_BARS = 140;
+
+function computePeaks(audioBuffer: AudioBuffer): number[] {
+  // Mix down all channels to mono, then sample peak amplitudes per bar
+  const numChannels = audioBuffer.numberOfChannels;
+  const length = audioBuffer.length;
+  const blockSize = Math.max(1, Math.floor(length / NUM_BARS));
+  const peaks: number[] = [];
+
+  for (let i = 0; i < NUM_BARS; i++) {
+    const start = i * blockSize;
+    const end = Math.min(start + blockSize, length);
+    let max = 0;
+    for (let ch = 0; ch < numChannels; ch++) {
+      const data = audioBuffer.getChannelData(ch);
+      for (let j = start; j < end; j++) {
+        const abs = Math.abs(data[j]);
+        if (abs > max) max = abs;
+      }
+    }
+    peaks.push(max);
+  }
+
+  // Normalise so the loudest bar reaches 1.0
+  const maxPeak = Math.max(...peaks, 1e-6);
+  return peaks.map((p) => p / maxPeak);
+}
+
 interface Track {
   name: string;
   url: string;
@@ -81,7 +109,8 @@ export default function MultiTrackPlayer({ tracks }: MultiTrackPlayerProps) {
   const [audioEls, setAudioEls] = useState<Record<string, HTMLAudioElement>>(
     {}
   );
-  const [downloading, setDownloading] = useState<Record<string, boolean>>({});
+  const [blobUrls, setBlobUrls] = useState<Record<string, string>>({});
+  const [peaks, setPeaks] = useState<Record<string, number[]>>({});
 
   const audioRefs = useRef<Record<string, HTMLAudioElement>>({});
 
@@ -98,6 +127,49 @@ export default function MultiTrackPlayer({ tracks }: MultiTrackPlayerProps) {
     setVolumes(vols);
     setMutes(mts);
     setSolos(sls);
+  }, [tracks]);
+
+  // Fetch each stem once → blob URL for playback/download + real peaks for waveform
+  useEffect(() => {
+    if (tracks.length === 0) return;
+
+    const ac = new AudioContext();
+    const objectUrls: string[] = [];
+    let cancelled = false;
+
+    Promise.all(
+      tracks.map(async ({ name, url }) => {
+        const res = await fetch(url);
+        const arrayBuffer = await res.arrayBuffer();
+        const blob = new Blob([arrayBuffer], { type: "audio/wav" });
+        const blobUrl = URL.createObjectURL(blob);
+        objectUrls.push(blobUrl);
+
+        // Decode a copy of the buffer (decodeAudioData consumes the buffer)
+        const stemPeaks = await ac
+          .decodeAudioData(arrayBuffer.slice(0))
+          .then(computePeaks)
+          .catch(() => [] as number[]);
+
+        return { name, blobUrl, stemPeaks };
+      })
+    ).then((results) => {
+      if (cancelled) return;
+      const newBlobUrls: Record<string, string> = {};
+      const newPeaks: Record<string, number[]> = {};
+      results.forEach(({ name, blobUrl, stemPeaks }) => {
+        newBlobUrls[name] = blobUrl;
+        newPeaks[name] = stemPeaks;
+      });
+      setBlobUrls(newBlobUrls);
+      setPeaks(newPeaks);
+    });
+
+    return () => {
+      cancelled = true;
+      ac.close();
+      objectUrls.forEach(URL.revokeObjectURL);
+    };
   }, [tracks]);
 
   // Sync volume / mute / solo to audio elements
@@ -164,22 +236,13 @@ export default function MultiTrackPlayer({ tracks }: MultiTrackPlayerProps) {
     setCurrentTime(time);
   }, []);
 
-  const handleDownload = async (url: string, name: string) => {
-    setDownloading((p) => ({ ...p, [name]: true }));
-    try {
-      const res = await fetch(url);
-      const blob = await res.blob();
-      const blobUrl = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = blobUrl;
-      a.download = `${name}.wav`;
-      a.click();
-      URL.revokeObjectURL(blobUrl);
-    } catch (e) {
-      console.error("Download failed", e);
-    } finally {
-      setDownloading((p) => ({ ...p, [name]: false }));
-    }
+  const handleDownload = (name: string) => {
+    const blobUrl = blobUrls[name];
+    if (!blobUrl) return;
+    const a = document.createElement("a");
+    a.href = blobUrl;
+    a.download = `${name}.wav`;
+    a.click();
   };
 
   const progress = duration > 0 ? currentTime / duration : 0;
@@ -235,8 +298,6 @@ export default function MultiTrackPlayer({ tracks }: MultiTrackPlayerProps) {
           const isSoloed = solos[track.name] ?? false;
           const isDimmed = anySoloed && !isSoloed;
           const vol = volumes[track.name] ?? 1;
-          const isDownloading = downloading[track.name] ?? false;
-
           return (
             <div
               key={track.name}
@@ -245,12 +306,14 @@ export default function MultiTrackPlayer({ tracks }: MultiTrackPlayerProps) {
                 { "--track-color": meta.color } as React.CSSProperties
               }
             >
-              {/* Hidden audio element */}
-              <audio
-                ref={(el) => attachRef(el, track.name)}
-                src={track.url}
-                preload="auto"
-              />
+              {/* Hidden audio element — uses blob URL once fetched */}
+              {blobUrls[track.name] && (
+                <audio
+                  ref={(el) => attachRef(el, track.name)}
+                  src={blobUrls[track.name]}
+                  preload="auto"
+                />
+              )}
 
               {/* Track Header Row */}
               <div className={styles.trackHeader}>
@@ -287,16 +350,12 @@ export default function MultiTrackPlayer({ tracks }: MultiTrackPlayerProps) {
                     S
                   </button>
                   <button
-                    className={`${styles.downloadBtn} ${isDownloading ? styles.downloading : ""}`}
-                    onClick={() => handleDownload(track.url, track.name)}
+                    className={styles.downloadBtn}
+                    onClick={() => handleDownload(track.name)}
                     title={`Download ${meta.label}`}
-                    disabled={isDownloading}
+                    disabled={!blobUrls[track.name]}
                   >
-                    {isDownloading ? (
-                      <span className={styles.downloadSpinner} />
-                    ) : (
-                      <Download size={14} />
-                    )}
+                    <Download size={14} />
                   </button>
                 </div>
               </div>
@@ -304,7 +363,7 @@ export default function MultiTrackPlayer({ tracks }: MultiTrackPlayerProps) {
               {/* Waveform */}
               <div className={styles.waveformWrapper}>
                 <WaveformCanvas
-                  trackName={track.name}
+                  peaks={peaks[track.name] ?? []}
                   color={meta.color}
                   progress={progress}
                   onSeek={seekAll}

@@ -3,42 +3,11 @@
 import { useEffect, useRef } from "react";
 
 interface WaveformCanvasProps {
-  trackName: string;
+  peaks: number[]; // normalised 0–1 amplitudes, one per bar
   color: string;
   progress: number; // 0–1
   onSeek: (progress: number) => void;
   dimmed: boolean;
-}
-
-// Seeded PRNG (mulberry32)
-function mulberry32(seed: number) {
-  return function () {
-    seed |= 0;
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function nameToSeed(name: string): number {
-  return name
-    .split("")
-    .reduce((acc, c) => ((acc << 5) - acc + c.charCodeAt(0)) | 0, 0);
-}
-
-function generatePeaks(trackName: string, numBars: number): number[] {
-  const rand = mulberry32(nameToSeed(trackName));
-  const peaks: number[] = [];
-  for (let i = 0; i < numBars; i++) {
-    const t = i / numBars;
-    const envelope = Math.pow(Math.sin(t * Math.PI), 0.6) * 0.65 + 0.35;
-    const noise = rand();
-    // Add a second layer of slower variation
-    const slow = 0.5 + 0.5 * Math.sin(t * Math.PI * 4 + rand() * 2);
-    peaks.push(envelope * (0.25 + 0.75 * noise) * (0.7 + 0.3 * slow));
-  }
-  return peaks;
 }
 
 function hexToRgba(hex: string, alpha: number): string {
@@ -48,25 +17,16 @@ function hexToRgba(hex: string, alpha: number): string {
   return `rgba(${r},${g},${b},${alpha})`;
 }
 
-const NUM_BARS = 140;
-
 export default function WaveformCanvas({
-  trackName,
+  peaks,
   color,
   progress,
   onSeek,
   dimmed,
 }: WaveformCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const peaksRef = useRef<number[]>([]);
   const rafRef = useRef<number>(0);
 
-  // Generate peaks once per trackName
-  useEffect(() => {
-    peaksRef.current = generatePeaks(trackName, NUM_BARS);
-  }, [trackName]);
-
-  // Draw loop — runs on every animation frame
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -79,7 +39,26 @@ export default function WaveformCanvas({
       const H = canvas.height;
       ctx.clearRect(0, 0, W, H);
 
-      const peaks = peaksRef.current;
+      if (peaks.length === 0) {
+        // Loading shimmer — subtle flat bars
+        const NUM_PLACEHOLDER = 140;
+        const BAR_W = W / NUM_PLACEHOLDER;
+        for (let i = 0; i < NUM_PLACEHOLDER; i++) {
+          const x = i * BAR_W;
+          ctx.fillStyle = hexToRgba(color, 0.12);
+          const bw = Math.max(1.5, BAR_W - 1.5);
+          ctx.beginPath();
+          if (ctx.roundRect) {
+            ctx.roundRect(x, H / 2 - 3, bw, 6, 2);
+          } else {
+            ctx.rect(x, H / 2 - 3, bw, 6);
+          }
+          ctx.fill();
+        }
+        rafRef.current = requestAnimationFrame(draw);
+        return;
+      }
+
       const BAR_W = W / peaks.length;
       const midY = H / 2;
       const playedX = progress * W;
@@ -105,7 +84,6 @@ export default function WaveformCanvas({
         ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
         ctx.fillRect(playedX - 1, 0, 2, H);
 
-        // Playhead glow circle at top
         ctx.beginPath();
         ctx.arc(playedX, 0, 4, 0, Math.PI * 2);
         ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
@@ -117,7 +95,7 @@ export default function WaveformCanvas({
 
     rafRef.current = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(rafRef.current);
-  }, [color, progress]);
+  }, [color, progress, peaks]);
 
   const handleClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;

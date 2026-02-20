@@ -1,0 +1,258 @@
+/* ─── Design Tokens ──────────────────────────────────────────────────────── */
+:root {
+  /* Colours */
+  --bg-color: #080d17;
+  --surface: #0d1425;
+  --text-main: #f1f5f9;
+  --text-muted: #6b7fa3;
+  --text-subtle: #485a77;
+  --accent-color: #3b82f6;
+  --accent-glow: rgba(59, 130, 246, 0.38);
+  --glass-bg: rgba(255, 255, 255, 0.03);
+  --glass-border: rgba(255, 255, 255, 0.07);
+  --glass-hover: rgba(255, 255, 255, 0.055);
+
+  /* Shape */
+  --border-radius: 16px;
+  --border-radius-sm: 10px;
+  --transition-speed: 0.26s;
+
+  /* Typography */
+  --font-body: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Space Grotesk", "DM Sans", system-ui, sans-serif;
+
+  /* Type scale */
+  --text-xs: 0.72rem;    /* 10.8px */
+  --text-sm: 0.82rem;    /* 12.3px */
+  --text-base: 0.9375rem; /* 15px   */
+  --text-md: 1.0625rem;  /* 17px   */
+  --text-lg: 1.25rem;    /* 20px   */
+  --text-xl: 1.625rem;   /* 26px   */
+  --text-2xl: 2.25rem;   /* 36px   */
+  --text-3xl: 3.25rem;   /* 52px   */
+}
+
+/* ─── Reset ──────────────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+/* ─── Base ───────────────────────────────────────────────────────────────── */
+body {
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: 1.65;
+  font-weight: 400;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+
+  /* Crisp text rendering */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+
+  /* Ambient background */
+  background-image:
+    radial-gradient(
+      ellipse 80% 60% at 8% 15%,
+      rgba(59, 130, 246, 0.08),
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse 55% 45% at 92% 72%,
+      rgba(139, 92, 246, 0.08),
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse 45% 35% at 50% 100%,
+      rgba(6, 182, 212, 0.04),
+      transparent 55%
+    );
+  background-attachment: fixed;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-family: inherit;
+  color: inherit;
+  line-height: inherit;
+}
+
+/* ─── Typography Utilities ───────────────────────────────────────────────── */
+.font-display {
+  font-family: var(--font-display);
+}
+
+.text-muted {
+  color: var(--text-muted);
+}
+
+.text-subtle {
+  color: var(--text-subtle);
+}
+
+/* ─── Gradient Text ───────────────────────────────────────────────────────── */
+.gradient-text {
+  background: linear-gradient(
+    130deg,
+    #93c5fd 0%,
+    #818cf8 35%,
+    #c084fc 65%,
+    #67e8f9 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gradientShift 6s ease infinite alternate;
+}
+
+@keyframes gradientShift {
+  0%   { background-position: 0% center; }
+  100% { background-position: 100% center; }
+}
+
+/* ─── Glass Panel ─────────────────────────────────────────────────────────── */
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--border-radius);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  transition:
+    border-color var(--transition-speed),
+    background var(--transition-speed);
+}
+
+.glass-panel:hover {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+/* ─── Primary Button ──────────────────────────────────────────────────────── */
+.btn-primary {
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  color: white;
+  padding: 13px 32px;
+  border-radius: var(--border-radius-sm);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: var(--text-base);
+  letter-spacing: 0.01em;
+  transition:
+    transform var(--transition-speed),
+    box-shadow var(--transition-speed),
+    filter var(--transition-speed);
+  box-shadow: 0 4px 20px var(--accent-glow);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(139, 92, 246, 0.5);
+  filter: brightness(1.08);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+  filter: brightness(0.95);
+}
+
+.btn-primary:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ─── Ghost Button ────────────────────────────────────────────────────────── */
+.btn-ghost {
+  color: var(--text-muted);
+  padding: 10px 22px;
+  border-radius: var(--border-radius-sm);
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: var(--text-sm);
+  letter-spacing: 0.01em;
+  border: 1px solid var(--glass-border);
+  transition:
+    background var(--transition-speed),
+    color var(--transition-speed),
+    border-color var(--transition-speed);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--glass-hover);
+  color: var(--text-main);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+/* ─── Loader ──────────────────────────────────────────────────────────────── */
+.loader {
+  border: 2.5px solid rgba(255, 255, 255, 0.1);
+  border-top-color: #93c5fd;
+  border-radius: 50%;
+  width: 17px;
+  height: 17px;
+  animation: spin 0.72s linear infinite;
+  flex-shrink: 0;
+}
+
+/* ─── Animations ──────────────────────────────────────────────────────────── */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes barGrow {
+  from {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.animate-in {
+  animation: fadeInUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}

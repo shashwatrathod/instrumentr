@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+python-multipart
+demucs
+soundfile
+pytest
+httpx
+pytest-asyncio

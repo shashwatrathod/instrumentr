@@ -1,0 +1,43 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    volumes:
+      # Persist uploaded files and separated stems across restarts
+      - ./backend/uploads:/app/uploads
+      - ./backend/outputs:/app/outputs
+    # All DEMUCS_* variables are read from .env (copy .env.example → .env to get started)
+    env_file: .env
+
+    # -----------------------------------------------------------------------
+    # GPU passthrough (uncomment on machines with an NVIDIA GPU)
+    # Requires the NVIDIA Container Toolkit: https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/
+    # Also set DEMUCS_DEVICE=cuda in your .env file.
+    # -----------------------------------------------------------------------
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+
+  backend-tests:
+    build: ./backend
+    profiles: ["test"]
+    command: pytest -q
+    volumes:
+      - ./backend:/app
+    env_file: .env
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # Browser calls go to localhost:8000, not the internal Docker hostname
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend

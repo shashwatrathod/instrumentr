@@ -1,0 +1,114 @@
+.container {
+  width: 100%;
+}
+
+.dropzone {
+  border: 2px dashed var(--glass-border);
+  padding: 64px 32px;
+  text-align: center;
+  border-radius: var(--border-radius);
+  transition:
+    border-color var(--transition-speed),
+    background var(--transition-speed),
+    box-shadow var(--transition-speed),
+    transform var(--transition-speed);
+  cursor: pointer;
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  user-select: none;
+}
+
+.dropzone:hover {
+  border-color: rgba(96, 165, 250, 0.4);
+  background: rgba(59, 130, 246, 0.04);
+}
+
+.dropzone.active {
+  border-color: var(--accent-color);
+  background: rgba(59, 130, 246, 0.08);
+  box-shadow:
+    0 0 0 4px rgba(59, 130, 246, 0.12),
+    0 0 40px rgba(59, 130, 246, 0.15);
+  transform: scale(1.01);
+}
+
+.iconWrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 20px;
+  background: linear-gradient(
+    135deg,
+    rgba(59, 130, 246, 0.15),
+    rgba(139, 92, 246, 0.15)
+  );
+  border: 1px solid rgba(96, 165, 250, 0.2);
+  margin: 0 auto 20px;
+  transition: transform 0.2s;
+}
+
+.dropzone:hover .iconWrapper,
+.dropzone.active .iconWrapper {
+  transform: scale(1.08) translateY(-2px);
+}
+
+.icon {
+  color: #60a5fa;
+  width: 32px;
+  height: 32px;
+}
+
+.title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+  letter-spacing: -0.01em;
+}
+
+.subtitle {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  max-width: 320px;
+  margin: 0 auto;
+}
+
+.fileInfo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  padding: 8px 18px;
+  background: rgba(96, 165, 250, 0.1);
+  border: 1px solid rgba(96, 165, 250, 0.2);
+  border-radius: 30px;
+  font-size: 0.88rem;
+  color: #93c5fd;
+  font-weight: 500;
+}
+
+.fileDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #60a5fa;
+  flex-shrink: 0;
+}
+
+.processRow {
+  margin-top: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-direction: column;
+}
+
+.supportedFormats {
+  font-size: 0.75rem;
+  color: var(--text-subtle);
+  letter-spacing: 0.02em;
+}

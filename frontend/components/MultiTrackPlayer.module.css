@@ -1,0 +1,317 @@
+/* ─── Container ─────────────────────────────────────────────────────────── */
+.container {
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* ─── Transport / Global Controls ───────────────────────────────────────── */
+.transport {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 28px;
+}
+
+.playBtn {
+  flex-shrink: 0;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 18px rgba(59, 130, 246, 0.45);
+  transition:
+    transform 0.18s,
+    box-shadow 0.18s;
+}
+
+.playBtn:hover {
+  transform: scale(1.07);
+  box-shadow: 0 6px 24px rgba(139, 92, 246, 0.65);
+}
+
+.playBtn:active {
+  transform: scale(0.97);
+}
+
+.timeDisplay {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  min-width: 36px;
+  letter-spacing: 0.03em;
+}
+
+.seekBarWrapper {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+}
+
+.seekBar {
+  width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 4px;
+  outline: none;
+  cursor: pointer;
+  transition: height 0.15s;
+}
+
+.seekBar:hover {
+  height: 6px;
+}
+
+.seekBar::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: white;
+  cursor: pointer;
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.35);
+  transition: box-shadow 0.15s;
+}
+
+.seekBar::-webkit-slider-thumb:hover {
+  box-shadow: 0 0 0 5px rgba(96, 165, 250, 0.5);
+}
+
+.seekBar::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: white;
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.35);
+}
+
+/* ─── Track List ─────────────────────────────────────────────────────────── */
+.trackList {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ─── Individual Track Card ─────────────────────────────────────────────── */
+.track {
+  padding: 18px 22px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-left: 3px solid var(--track-color, var(--accent-color));
+  transition:
+    border-color 0.3s,
+    box-shadow 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.track::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(
+    ellipse 60% 40% at 15% 50%,
+    color-mix(in srgb, var(--track-color, #60a5fa) 6%, transparent),
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+/* ─── Track Header ───────────────────────────────────────────────────────── */
+.trackHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.trackLabel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+}
+
+.trackIconBadge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  color: white;
+  flex-shrink: 0;
+}
+
+/* ─── Track Action Buttons ───────────────────────────────────────────────── */
+.trackActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chipBtn {
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-muted);
+  transition:
+    background 0.18s,
+    color 0.18s,
+    border-color 0.18s;
+}
+
+.chipBtn:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-main);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.chipBtn.activeMute {
+  background: rgba(239, 68, 68, 0.14);
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.45);
+}
+
+.chipBtn.activeSolo {
+  background: rgba(234, 179, 8, 0.14);
+  color: #fde047;
+  border-color: rgba(234, 179, 8, 0.45);
+}
+
+.downloadBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-muted);
+  transition:
+    background 0.18s,
+    color 0.18s,
+    border-color 0.18s;
+  cursor: pointer;
+}
+
+.downloadBtn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-main);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.downloadBtn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.downloadSpinner {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 2px solid rgba(255, 255, 255, 0.15);
+  border-top-color: rgba(255, 255, 255, 0.7);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+/* ─── Waveform Area ──────────────────────────────────────────────────────── */
+.waveformWrapper {
+  width: 100%;
+  background: rgba(0, 0, 0, 0.18);
+  border-radius: 8px;
+  overflow: hidden;
+  padding: 4px 0;
+}
+
+/* ─── Volume Row ─────────────────────────────────────────────────────────── */
+.volumeRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.volumeIcon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  width: 18px;
+}
+
+.volumeSlider {
+  flex: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 4px;
+  outline: none;
+  cursor: pointer;
+  transition: height 0.15s;
+}
+
+.volumeSlider:hover {
+  height: 6px;
+}
+
+.volumeSlider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: white;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  transition: box-shadow 0.15s;
+}
+
+.volumeSlider::-webkit-slider-thumb:hover {
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.18);
+}
+
+.volumeSlider::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: white;
+  cursor: pointer;
+  border: none;
+}
+
+.volValue {
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  min-width: 36px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ─── Keyframes ──────────────────────────────────────────────────────────── */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

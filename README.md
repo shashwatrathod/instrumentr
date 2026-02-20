@@ -45,11 +45,11 @@ Upload a song, wait for AI-powered source separation to complete, then play, sol
 
 ```mermaid
 graph TD
-    Browser["🌐 Browser\nNext.js 16 frontend · port 3000\n──────────────────────\nUpload area · drag & drop\nMulti-track waveform player"]
-    Backend["⚙️ FastAPI Backend · port 8000\n──────────────────────\nFile upload & task management\nBackground stem separation\nStem file serving & cleanup"]
-    Demucs["🎵 Demucs\n──────────────────────\nLazy-loaded model singleton\nCPU / CUDA / MPS inference\nWrites per-stem WAV files"]
+    Browser["🌐 Browser\nNext.js frontend - port 3000\nUpload area, multi-track player"]
+    Backend["⚙️ FastAPI Backend - port 8000\nFile upload and task management\nBackground stem separation"]
+    Demucs["🎵 Demucs\nLazy-loaded model singleton\nCPU, CUDA, or MPS inference"]
 
-    Browser -- "REST / HTTP\n(JSON + WAV)" --> Backend
+    Browser -- "REST/HTTP - JSON + WAV" --> Backend
     Backend -- "Python API" --> Demucs
 ```
 
